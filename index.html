@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money-Plant-bot</title>
+    
+    <script src='//libtl.com/sdk.js' data-zone='10447455' data-sdk='show_10447455'></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0d0d0d; color: #ffffff; }
+        .card-bg { background-color: #1a1a1a; border: 1px solid #282828; }
+        .border-accent { border-color: #00bfff; }
+        .text-accent { color: #00bfff; }
+        
+        .btn { transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); transform: scale(1); }
+        .btn:active { transform: scale(0.97); }
+        .btn-accent { 
+            background: linear-gradient(135deg, #00bfff, #0080ff);
+            color: #ffffff; font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.3);
+        }
+        .btn-accent:hover { opacity: 0.9; }
+        .input-field { background-color: #262626; border: 1px solid #444; color: #fff; }
+        
+        .main-page { display: none; }
+        .main-page.active { display: flex; animation: fadeIn 0.5s ease-in-out; }
+        .sub-page { display: none; }
+        .sub-page.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        .nav-link.active { color: #00bfff; font-weight: 600; }
+        
+        .task-card { background-color: #262626; transition: transform 0.1s; }
+        .task-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0, 191, 255, 0.1); }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="max-w-md mx-auto">
+
+    <div id="loader" class="fixed inset-0 bg-[#0d0d0d] flex flex-col items-center justify-center z-50">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-accent mb-4"></div>
+        <p class="text-accent font-bold">Joining Securely...</p>
+    </div>
+
+    <div id="app-container" class="min-h-screen flex-col main-page">
+        <header class="flex items-center justify-between p-4 sticky top-0 bg-opacity-90 backdrop-blur-md z-10 bg-[#0d0d0d]">
+            <h1 class="text-2xl font-bold text-accent">Money plant</h1>
+            <div class="flex items-center space-x-4">
+                <div id="notification-bell" class="relative cursor-pointer">
+                    <i data-lucide="bell" class="w-6 h-6 text-gray-300"></i>
+                    <div id="notification-dot" class="hidden absolute top-0 right-0 h-2.5 w-2.5 bg-red-500 rounded-full border-2 border-dark-bg"></div>
+                </div>
+                <i data-lucide="user" class="w-6 h-6 text-gray-300 cursor-pointer" onclick="navigateTo('profile-page')"></i>
+            </div>
+        </header>
+
+        <main class="flex-grow pb-24">
+            <div id="home-page" class="p-4 space-y-8 sub-page">
+                <div class="card-bg p-6 rounded-xl shadow-lg border-accent border">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-400 text-sm font-medium mb-1">Your Total Balance</p>
+                            <p class="text-4xl font-extrabold"><span id="coin-balance">0</span> <span class="text-accent">Coins</span></p>
+                        </div>
+                        <button onclick="navigateTo('wallet-page')" class="bg-gray-700 text-white font-semibold px-4 py-2 rounded-lg btn hover:bg-gray-600 text-sm">
+                            <i data-lucide="chevrons-right" class="w-4 h-4 inline mr-1"></i> Withdraw
+                        </button>
+                    </div>
+                </div>
+                
+                <section>
+                    <div class="flex justify-between items-end mb-4">
+                        <h2 class="text-xl font-bold">Daily Tasks <span class="text-accent">| Earn Now!</span></h2>
+                        <p class="text-sm text-gray-400 font-medium">Ads Left: <span id="ads-left-count" class="font-bold text-accent">...</span></p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="task-card p-4 rounded-xl flex items-center justify-between shadow-md">
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="monitor" class="w-7 h-7 text-accent"></i>
+                                <div>
+                                    <h3 class="font-bold">Watch Short Ad</h3>
+                                    <p class="text-xs text-gray-400 font-medium">Get 20 Coins Instantly</p>
+                                </div>
+                            </div>
+                            <button class="btn-accent px-5 py-2 rounded-lg text-sm" onclick="claimReward('interstitial')">Claim</button>
+                        </div>
+
+                        <div class="task-card p-4 rounded-xl flex items-center justify-between shadow-md">
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="mouse-pointer-2" class="w-7 h-7 text-green-400"></i>
+                                <div>
+                                    <h3 class="font-bold">Click for Reward</h3>
+                                    <p class="text-xs text-gray-400 font-medium">Get 20 Coins Instantly</p>
+                                </div>
+                            </div>
+                            <button class="bg-green-500 text-black font-bold px-5 py-2 rounded-lg text-sm btn hover:bg-green-600" onclick="claimReward('popup')">Claim</button>
+                        </div>
+
+                        <div class="task-card p-4 rounded-xl flex items-center justify-between shadow-md border border-yellow-500/50">
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="gamepad-2" class="w-7 h-7 text-yellow-400"></i>
+                                <div>
+                                    <h3 class="font-bold text-yellow-400">Play Mini App</h3>
+                                    <p class="text-xs text-gray-400 font-medium">Get 20 Coins after play</p>
+                                </div>
+                            </div>
+                            <button class="bg-yellow-500 text-black font-bold px-5 py-2 rounded-lg text-sm btn hover:bg-yellow-600" onclick="claimReward('miniApp')">Play</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div id="wallet-page" class="p-4 space-y-6 sub-page">
+                <h2 class="text-2xl font-bold text-center border-b border-gray-700 pb-3">My Wallet</h2>
+                <div class="card-bg p-5 rounded-xl shadow-lg">
+                    <h3 class="font-semibold mb-3 text-xl text-accent">Withdraw Earnings</h3>
+                    <p class="text-sm text-gray-400 mb-1">Balance: <span class="font-bold text-accent"><span id="wallet-coin-balance">0</span> Coins</span></p>
+                    <p class="text-sm text-gray-400 mb-4">Minimum: <span id="min-withdrawal-info" class="font-bold">...</span></p>
+                    
+                    <input id="withdraw-amount" type="number" placeholder="Enter coin amount" class="w-full p-3 rounded-lg input-field mb-3">
+                    <select id="withdraw-method" class="w-full p-3 rounded-lg input-field mb-3"></select>
+                    <div id="payment-details-container" class="mb-4"></div>
+                    <button id="withdraw-btn" class="w-full p-3 rounded-xl btn-accent">Request Withdrawal</button>
+                </div>
+                <div id="withdrawal-history-list" class="space-y-3 mt-4"></div>
+            </div>
+
+            <div id="refer-page" class="p-4 space-y-6 sub-page">
+                 <h2 class="text-2xl font-bold text-center border-b border-gray-700 pb-3">Refer & Earn</h2>
+                 <div class="card-bg p-6 rounded-xl text-center shadow-lg">
+                     <p class="text-gray-400 mb-2 font-medium">Your Referral Link</p>
+                     <div class="bg-gray-800 p-4 rounded-xl flex items-center justify-between mb-4 border border-accent/50">
+                         <span id="referral-code" class="text-xl font-extrabold text-accent tracking-widest">...</span>
+                         <i data-lucide="copy" class="w-6 h-6 text-gray-300 cursor-pointer" onclick="copyReferralCode()"></i>
+                     </div>
+                     <button onclick="shareOnTelegram()" class="w-full p-4 rounded-xl btn-accent flex items-center justify-center gap-2">
+                         <i data-lucide="send"></i> Share Your Link
+                     </button>
+                 </div>
+                 <div class="card-bg p-5 rounded-xl mt-4">
+                    <h3 class="font-semibold mb-3 text-center">Enter Friend's Code</h3>
+                    <input id="enter-referral-code" type="text" placeholder="CODE HERE" class="w-full p-3 rounded-lg input-field mb-3 text-center uppercase">
+                    <button id="apply-referral-btn" class="w-full p-3 rounded-xl border border-accent text-accent hover:bg-accent hover:text-black transition">Apply Code</button>
+                 </div>
+            </div>
+
+            <div id="profile-page" class="p-4 sub-page">
+                <h2 class="text-2xl font-bold text-center border-b border-gray-700 pb-3">Profile</h2>
+                <div class="card-bg p-6 rounded-xl flex flex-col items-center shadow-lg mt-6">
+                    <div class="w-20 h-20 bg-accent/20 rounded-full flex items-center justify-center mb-4">
+                        <i data-lucide="user" class="w-10 h-10 text-accent"></i>
+                    </div>
+                    <p id="profile-id" class="text-xs text-gray-500 break-all"></p>
+                    <p class="mt-4 text-green-400 font-bold flex items-center gap-1"><i data-lucide="check-circle" class="w-4 h-4"></i> Secure Connection</p>
+                </div>
+            </div>
+
+            <div id="notifications-page" class="p-4 sub-page">
+                <h2 class="text-2xl font-bold text-center border-b border-gray-700 pb-3">Notifications</h2>
+                <div id="notifications-list" class="space-y-3 mt-4"></div>
+            </div>
+        </main>
+
+        <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto grid grid-cols-4 py-3 bg-[#1a1a1a] border-t border-gray-800">
+            <button onclick="navigateTo('home-page')" class="nav-link flex flex-col items-center text-gray-500 active" data-page="home-page"><i data-lucide="home"></i><span class="text-[10px] mt-1">Home</span></button>
+            <button onclick="navigateTo('wallet-page')" class="nav-link flex flex-col items-center text-gray-500" data-page="wallet-page"><i data-lucide="wallet"></i><span class="text-[10px] mt-1">Wallet</span></button>
+            <button onclick="navigateTo('refer-page')" class="nav-link flex flex-col items-center text-gray-500" data-page="refer-page"><i data-lucide="users"></i><span class="text-[10px] mt-1">Refer</span></button>
+            <button onclick="navigateTo('profile-page')" class="nav-link flex flex-col items-center text-gray-500" data-page="profile-page"><i data-lucide="user"></i><span class="text-[10px] mt-1">Profile</span></button>
+        </nav>
+    </div>
+    
+    <div id="custom-alert" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[100] p-6">
+        <div class="bg-[#1a1a1a] p-6 rounded-2xl w-full max-w-sm border border-accent/50 text-center">
+            <p id="alert-message" class="mb-4 font-medium"></p>
+            <button id="alert-ok-btn" onclick="closeAlert()" class="btn-accent px-6 py-2 rounded-lg w-full">OK</button>
+        </div>
+    </div>
+
+    <script type="module">
+        const firebaseConfig = {
+            apiKey: "AIzaSyAkx6xElmJKKwSdhGptwugLmUDmF3YfiY4",
+            authDomain: "money-plant-a98c0.firebaseapp.com",
+            databaseURL: "https://money-plant-a98c0-default-rtdb.firebaseio.com",
+            projectId: "money-plant-a98c0",
+            storageBucket: "money-plant-a98c0.firebasestorage.app",
+            messagingSenderId: "433311831298",
+            appId: "1:433311831298:web:063be5606fa2f1b70d1e1b",
+            measurementId: "G-85T483Q877"
+        };
+        
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, serverTimestamp, query, where, getDocs, orderBy, limit, runTransaction } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null, userData = null, appConfig = {};
+        const loader = document.getElementById('loader');
+        const notificationDot = document.getElementById('notification-dot');
+
+        window.onload = () => {
+            lucide.createIcons();
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    currentUser = user;
+                    await handleAppInit();
+                } else {
+                    signInAnonymously(auth).catch(err => {
+                        console.error("Auth error:", err);
+                        alert("Authentication failed. Please check Firebase settings.");
+                    });
+                }
+            });
+        };
+
+        async function handleAppInit() {
+            try {
+                const userRef = doc(db, "users", currentUser.uid);
+                const userSnap = await getDoc(userRef);
+                
+                if (!userSnap.exists()) {
+                    const refCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+                    userData = { 
+                        uid: currentUser.uid, 
+                        balance: 10, 
+                        referralCode: refCode, 
+                        referredBy: null, 
+                        createdAt: serverTimestamp(), 
+                        dailyAdCount: 0, 
+                        lastAdWatchDate: new Date().toISOString().split('T')[0], 
+                        isBlocked: false 
+                    };
+                    await setDoc(userRef, userData);
+                } else {
+                    userData = userSnap.data();
+                }
+
+                if (userData.isBlocked) {
+                    document.body.innerHTML = "<div class='flex h-screen items-center justify-center text-red-500'>Account Blocked</div>";
+                    return;
+                }
+
+                const configSnap = await getDoc(doc(db, "config", "main"));
+                appConfig = configSnap.exists() ? configSnap.data() : { minWithdrawal: 5000, paymentMethods: ["bKash", "Nagad"], dailyAdLimit: 10 };
+
+                await checkUrlReferral();
+                updateUI();
+                
+                loader.style.display = 'none';
+                document.getElementById('app-container').classList.add('active');
+                navigateTo('home-page');
+                checkNewNotifications();
+            } catch (err) {
+                console.error("Init Error:", err);
+            }
+        }
+
+        async function checkUrlReferral() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const refCode = urlParams.get('ref') || urlParams.get('startapp');
+            if (refCode && !userData.referredBy && refCode.toUpperCase() !== userData.referralCode) {
+                await applyReferralBonus(refCode.toUpperCase());
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('coin-balance').textContent = userData.balance;
+            document.getElementById('wallet-coin-balance').textContent = userData.balance;
+            document.getElementById('referral-code').textContent = userData.referralCode;
+            document.getElementById('profile-id').textContent = "UID: " + currentUser.uid;
+            document.getElementById('min-withdrawal-info').textContent = (appConfig.minWithdrawal || 5000) + " Coins";
+            
+            const methSelect = document.getElementById('withdraw-method');
+            if(methSelect) {
+                methSelect.innerHTML = (appConfig.paymentMethods || ["bKash", "Nagad"]).map(m => `<option value="${m}">${m}</option>`).join('');
+                updateDynamicPaymentFields();
+            }
+            updateAdsLeftCount();
+        }
+
+        function updateAdsLeftCount() {
+            const today = new Date().toISOString().split('T')[0];
+            const currentAdCount = (userData.lastAdWatchDate === today) ? (userData.dailyAdCount || 0) : 0;
+            const limitVal = appConfig.dailyAdLimit || 10;
+            document.getElementById('ads-left-count').textContent = Math.max(0, limitVal - currentAdCount);
+        }
+
+        function updateDynamicPaymentFields() {
+            const methSelect = document.getElementById('withdraw-method');
+            if(!methSelect) return;
+            const meth = methSelect.value;
+            const container = document.getElementById('payment-details-container');
+            container.innerHTML = `<input id="pay-input" type="text" placeholder="Enter ${meth} Number" class="w-full p-3 rounded-lg input-field">`;
+        }
+        
+        const methElem = document.getElementById('withdraw-method');
+        if(methElem) methElem.onchange = updateDynamicPaymentFields;
+
+        window.navigateTo = function(id) {
+            document.querySelectorAll('.sub-page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(id);
+            if(target) target.classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(l => {
+                l.classList.toggle('active', l.dataset.page === id);
+            });
+            
+            if(id === 'wallet-page') loadHistory();
+            if(id === 'notifications-page') loadNotifications();
+        }
+
+        window.shareOnTelegram = function() {
+            const link = `https://t.me/mymoneyplantbot/app?startapp=${userData.referralCode}`;
+            const text = encodeURIComponent("🔥 সেরা ইনকাম সাইট! জয়েন করলেই পাবেন ১০০ টাকা বোনাস 😜।");
+            window.open(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`, '_blank');
+        }
+
+        window.claimReward = async function(type) {
+            const today = new Date().toISOString().split('T')[0];
+            if (userData.dailyAdCount >= (appConfig.dailyAdLimit || 10) && userData.lastAdWatchDate === today) {
+                return showAlert("Daily limit reached!");
+            }
+            
+            loader.style.display = 'flex';
+            try {
+                // Ad simulation if SDK is not ready
+                if (typeof window.show_10447455 === 'function') {
+                    await window.show_10447455(type === 'popup' ? 'pop' : '');
+                } else {
+                    console.log("Ad SDK not loaded, simulating...");
+                    await new Promise(r => setTimeout(r, 2000));
+                }
+
+                const userRef = doc(db, "users", currentUser.uid);
+                const newDaily = (userData.lastAdWatchDate === today) ? (userData.dailyAdCount + 1) : 1;
+                
+                await updateDoc(userRef, { 
+                    balance: userData.balance + 20, 
+                    dailyAdCount: newDaily,
+                    lastAdWatchDate: today
+                });
+                
+                userData.balance += 20;
+                userData.dailyAdCount = newDaily;
+                userData.lastAdWatchDate = today;
+                updateUI();
+                showAlert("20 Coins Claimed!");
+            } catch (e) { 
+                console.error(e);
+                showAlert("Action Failed"); 
+            } finally { 
+                loader.style.display = 'none'; 
+            }
+        }
+
+        document.getElementById('withdraw-btn').onclick = async () => {
+            const amt = parseInt(document.getElementById('withdraw-amount').value);
+            const detailInput = document.getElementById('pay-input');
+            const detail = detailInput ? detailInput.value : "";
+            const min = appConfig.minWithdrawal || 5000;
+            
+            if (isNaN(amt) || amt < min || amt > userData.balance) return showAlert("Invalid amount.");
+            if (!detail) return showAlert("Enter payment details.");
+
+            loader.style.display = 'flex';
+            try {
+                await addDoc(collection(db, "withdrawals"), { 
+                    userId: currentUser.uid, amount: amt, method: document.getElementById('withdraw-method').value, 
+                    detail, status: "pending", requestedAt: serverTimestamp() 
+                });
+                await updateDoc(doc(db, "users", currentUser.uid), { balance: userData.balance - amt });
+                userData.balance -= amt;
+                updateUI();
+                showAlert("Request Submitted!");
+                loadHistory();
+            } catch(e) { showAlert("Request Failed"); }
+            finally { loader.style.display = 'none'; }
+        };
+
+        async function loadHistory() {
+            const list = document.getElementById('withdrawal-history-list');
+            list.innerHTML = 'Loading...';
+            try {
+                const q = query(collection(db, "withdrawals"), where("userId", "==", currentUser.uid), orderBy("requestedAt", "desc"), limit(5));
+                const snap = await getDocs(q);
+                list.innerHTML = snap.empty ? '<p class="text-center text-gray-500">No History</p>' : '';
+                snap.forEach(d => {
+                    const r = d.data();
+                    const statusColor = r.status === 'approved' ? 'text-green-400' : 'text-yellow-400';
+                    list.innerHTML += `<div class="card-bg p-3 rounded-lg flex justify-between text-sm">
+                        <div><p class="font-bold">${r.amount} Coins</p><p class="text-[10px]">${r.method}</p></div>
+                        <span class="capitalize ${statusColor}">${r.status}</span>
+                    </div>`;
+                });
+            } catch(e) { list.innerHTML = ""; }
+        }
+
+        async function checkNewNotifications() {
+            try {
+                const q = query(collection(db, "notifications"), limit(1));
+                const snap = await getDocs(q);
+                notificationDot.style.display = snap.empty ? 'none' : 'block';
+            } catch(e) {}
+        }
+
+        async function loadNotifications() {
+            const listEl = document.getElementById('notifications-list');
+            listEl.innerHTML = 'Loading...';
+            notificationDot.style.display = 'none';
+            const q = query(collection(db, "notifications"), orderBy("createdAt", "desc"), limit(10));
+            try {
+                const snap = await getDocs(q);
+                listEl.innerHTML = snap.empty ? '<p class="text-center text-gray-500">No Notifications</p>' : '';
+                snap.forEach(doc => {
+                    const msg = doc.data();
+                    listEl.innerHTML += `<div class="card-bg p-4 rounded-xl shadow-sm mb-3">
+                        <h3 class="font-bold text-accent">${msg.title || 'Update'}</h3>
+                        <p class="text-sm text-gray-300">${msg.message}</p>
+                    </div>`;
+                });
+            } catch (e) { listEl.innerHTML = 'Error loading notifications'; }
+        }
+
+        async function applyReferralBonus(code) {
+            const q = query(collection(db, "users"), where("referralCode", "==", code));
+            const snap = await getDocs(q);
+            if (!snap.empty && code !== userData.referralCode) {
+                const rRef = doc(db, "users", snap.docs[0].id);
+                const uRef = doc(db, "users", currentUser.uid);
+                try {
+                    await runTransaction(db, async (t) => {
+                        const rSnap = await t.get(rRef);
+                        const rData = rSnap.data();
+                        t.update(rRef, { balance: (rData.balance || 0) + 500 });
+                        t.update(uRef, { balance: userData.balance + 500, referredBy: code });
+                    });
+                    userData.balance += 500;
+                    userData.referredBy = code;
+                    updateUI();
+                    showAlert("Bonus Added for Referral!");
+                } catch(e) { console.log("Referral error"); }
+            }
+        }
+
+        window.copyReferralCode = () => { 
+            navigator.clipboard.writeText(userData.referralCode); 
+            showAlert("Code Copied!"); 
+        }
+
+        window.showAlert = (m) => { 
+            document.getElementById('alert-message').textContent = m; 
+            document.getElementById('custom-alert').classList.remove('hidden'); 
+        }
+
+        window.closeAlert = () => document.getElementById('custom-alert').classList.add('hidden');
+
+        document.getElementById('apply-referral-btn').onclick = () => {
+            const code = document.getElementById('enter-referral-code').value.trim().toUpperCase();
+            if(code) {
+                if(userData.referredBy) return showAlert("Already applied!");
+                applyReferralBonus(code);
+            }
+        };
+
+        document.getElementById('notification-bell').onclick = () => navigateTo('notifications-page');
+    </script>
+</body>
+</html>
